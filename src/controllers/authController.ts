@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { db } from "../database";
 
 // Regex para validar CURP (formato básico)
@@ -46,6 +47,18 @@ export const login = async (req: Request, res: Response) => {
             return res.status(401).json({ error: "La CURP no coincide con el usuario registrado." });
         }
 
+        // 🆕  Generar token JWT
+        const token = jwt.sign(
+        {
+            id_usuario: usuario.id_usuario,
+            nombre: usuario.nombre_completo,
+            rol: usuario.nombre_rol,
+        },
+        process.env.JWT_SECRET || "clave_super_segura", // 🔒 asegúrate de poner esto en tu archivo .env
+        { expiresIn: "2h" } // duración del token
+        );
+
+
         // 6️⃣ Retornar éxito con el nombre del rol en lugar del id
         res.json({
             message: "Inicio de sesión exitoso.",
@@ -54,7 +67,9 @@ export const login = async (req: Request, res: Response) => {
                 nombre: usuario.nombre_completo,
                 rol: usuario.nombre_rol,  // ahora muestra el nombre del rol
                 estado: usuario.estado,
+                num_trabajador: usuario.num_trabajador,
             },
+            token, // Devolvemos token al front
         });
 
     } catch (error: any) {
