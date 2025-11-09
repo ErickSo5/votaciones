@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import votoRoutes from "./routes/votoRoutes";
 import authRoutes from "./routes/authRoutes";
+import supervisorRoutes from "./routes/supervisorRoutes";
 
 dotenv.config();
 
@@ -22,6 +23,8 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 
 app.use("/api/votos", votoRoutes);
+
+app.use("/api/supervisor", supervisorRoutes);
 
 // Servidor
 app.listen(PORT, () => {
